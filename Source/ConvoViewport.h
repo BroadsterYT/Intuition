@@ -21,7 +21,7 @@ class ConvoViewport : public juce::Component {
 public:
     ConvoViewport(const juce::String& convoId);
 
-    juce::String getAssignedConvoId();
+    juce::String getConvoId();
     void addMessage(
         const juce::String& role,
         const juce::String& messageText,

@@ -33,6 +33,7 @@ private:
     juce::TextEditor promptBox;
 
     ConvoTabs convoTabs;
+    juce::TextButton newConvoButton;
 
     // ----- Conversation ----- //
 

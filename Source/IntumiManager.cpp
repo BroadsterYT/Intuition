@@ -70,7 +70,6 @@ bool IntumiManager::setApiKey(const juce::String& newApiKey) {
 
 juce::File IntumiManager::createNewConvoFile() {
     juce::Uuid newId;
-    //juce::File convoDir = getConvoDirectory();
     juce::File convoDir = ItnFileHelper::getIntumiConvoFileDirectory();
     juce::File newConvoFile = convoDir.getChildFile(newId.toString() + ".json");
     if (newConvoFile.create().wasOk()) {
@@ -81,7 +80,6 @@ juce::File IntumiManager::createNewConvoFile() {
 }
 
 juce::File IntumiManager::getConvoFileByUuid(juce::Uuid& convoId) {
-    //juce::File logDir = getConvoDirectory();
     juce::File logDir = ItnFileHelper::getIntumiConvoFileDirectory();
     juce::File convoFile = logDir.getChildFile(convoId.toString() + ".json");
     if (!convoFile.existsAsFile()) {
@@ -92,7 +90,6 @@ juce::File IntumiManager::getConvoFileByUuid(juce::Uuid& convoId) {
 }
 
 juce::Array<juce::File> IntumiManager::getAllConvoFiles() {
-    //juce::File convoDir = getConvoDirectory();
     juce::File convoDir = ItnFileHelper::getIntumiConvoFileDirectory();
     juce::Array<juce::File> childFiles = convoDir.findChildFiles(juce::File::findFiles, false, "*");
     return childFiles;

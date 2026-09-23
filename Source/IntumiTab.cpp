@@ -9,6 +9,7 @@
 */
 
 #include "IntumiTab.h"
+#include "ItnFileHelper.h"
 #include "JsonHelper.h"
 
 
@@ -34,13 +35,17 @@ IntumiTab::IntumiTab(juce::AudioProcessor* ap) {
         intumi.setApiKey(apiKeyBox.getText());
         apiKeyBox.clear();
         apiKeyBox.setTextToShowWhenEmpty("API key set successfully.", juce::Colours::green);
-    };
+        };
     
     // ----- Prompt Box ----- //
     promptBox.setTextToShowWhenEmpty("Ask Intumi...", MinimalStyle::accentOrange);
     promptBox.onReturnKey = [this]() {
         // Retrieving messages array
-        juce::File convoFile = intumi.getAllConvoFiles().getFirst();
+        ConvoViewport* viewport = convoTabs.getCurrentViewport();
+        juce::String convoId = viewport->getConvoId();
+        juce::File convoFile = ItnFileHelper::getIntumiConvoFileDirectory();
+        convoFile = convoFile.getChildFile(convoId + ".json");
+
         appendMessageToConvoFile(convoFile, "user", promptBox.getText());
         convoTabs.addMessage("user", promptBox.getText());
 
@@ -61,11 +66,18 @@ IntumiTab::IntumiTab(juce::AudioProcessor* ap) {
 
         juce::var jsonParams = obj->getProperty("parameters");
         processor->applyJsonParameterTweaks(jsonParams);
-    };
+        };
+
+    newConvoButton.setButtonText("New Convo");
+    newConvoButton.onClick = [this]() {
+        juce::File newConvoFile = intumi.createNewConvoFile();
+        convoTabs.addViewport(newConvoFile.getFileNameWithoutExtension());
+        };
 
     addAndMakeVisible(apiKeyBox);
     addAndMakeVisible(promptBox);
     addAndMakeVisible(convoTabs);
+    addAndMakeVisible(newConvoButton);
 }
 
 IntumiTab::~IntumiTab() {
@@ -78,9 +90,18 @@ void IntumiTab::paint(juce::Graphics& g) {
 
 void IntumiTab::resized() {
     auto area = getLocalBounds();
-    apiKeyBox.setBounds(50, 50, 1000, 40);
-    promptBox.setBounds(50, 100, 1000, 40);
-    convoTabs.setBounds(50, 250, 1000, 360);
+    area.reduce(50, 0);
+    area.removeFromTop(15);
+    area.removeFromBottom(100);
+    
+    auto keyArea = area.removeFromTop(40);
+    apiKeyBox.setBounds(keyArea);
+    auto promptArea = area.removeFromTop(40);
+    auto newConvoButtonArea = promptArea.removeFromRight(60);
+    promptBox.setBounds(promptArea);
+    newConvoButton.setBounds(newConvoButtonArea);
+    
+    convoTabs.setBounds(area);
 }
 
 void IntumiTab::renderAllPreviousMessages(const juce::File& jsonFile) {

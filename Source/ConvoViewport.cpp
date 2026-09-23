@@ -17,7 +17,7 @@ ConvoViewport::ConvoViewport(const juce::String& convoId) : convoId(convoId) {
     addAndMakeVisible(viewport);
 }
 
-juce::String ConvoViewport::getAssignedConvoId() {
+juce::String ConvoViewport::getConvoId() {
     return convoId;
 }
 
