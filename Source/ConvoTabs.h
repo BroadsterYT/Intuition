@@ -20,11 +20,12 @@ public:
     ConvoTabs();
     ~ConvoTabs();
 
-    ConvoViewport* getViewport(int tabIndex);
     ConvoViewport* getCurrentViewport();
+    juce::String getCurrentViewportConvoId();
     void addViewport(const juce::String& convoId);
     
     void addMessage(
+        const juce::String& convoId,
         const juce::String& role,
         const juce::String& message,
         bool createRevealed = false
@@ -35,10 +36,4 @@ public:
 private:
     ItnTabbedComponent tabbedComp;
     juce::OwnedArray<ConvoViewport> viewports;
-
-    /// <summary>
-    /// Creates a tab for each existing Intumi conversation. (Each individual
-    /// log file in the Intumi logs directory constitutes a unique conversation)
-    /// </summary>
-    void createTabsForConvoFiles();
 };

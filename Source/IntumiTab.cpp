@@ -17,12 +17,13 @@ IntumiTab::IntumiTab(juce::AudioProcessor* ap) {
     setLookAndFeel(&ItnLookAndFeel::getInstance());
     processor = dynamic_cast<IntuitionAudioProcessor*>(ap);
 
-    juce::Array<juce::File> allConvoFiles = intumi.getAllConvoFiles();
+    /*juce::Array<juce::File> allConvoFiles = intumi.getAllConvoFiles();
     if (!allConvoFiles.size()) {
         juce::File newConvoFile = intumi.createNewConvoFile();
     }
     juce::File testFile = allConvoFiles.getFirst();
-    renderAllPreviousMessages(testFile);
+    renderAllPreviousMessages(testFile);*/
+    initConversations();
 
     // ----- API Key Box ----- //
     if (intumi.getApiKey().isEmpty()) {
@@ -41,13 +42,12 @@ IntumiTab::IntumiTab(juce::AudioProcessor* ap) {
     promptBox.setTextToShowWhenEmpty("Ask Intumi...", MinimalStyle::accentOrange);
     promptBox.onReturnKey = [this]() {
         // Retrieving messages array
-        ConvoViewport* viewport = convoTabs.getCurrentViewport();
-        juce::String convoId = viewport->getConvoId();
+        juce::String convoId = convoTabs.getCurrentViewportConvoId();
         juce::File convoFile = ItnFileHelper::getIntumiConvoFileDirectory();
         convoFile = convoFile.getChildFile(convoId + ".json");
 
         appendMessageToConvoFile(convoFile, "user", promptBox.getText());
-        convoTabs.addMessage("user", promptBox.getText());
+        convoTabs.addMessage(convoId, "user", promptBox.getText());
 
         // API query
         juce::String intumiResponse = intumi.queryAI(
@@ -62,7 +62,7 @@ IntumiTab::IntumiTab(juce::AudioProcessor* ap) {
         }
         juce::String message = obj->getProperty("message");
         appendMessageToConvoFile(convoFile, "intumi", message);
-        convoTabs.addMessage("intumi", message);
+        convoTabs.addMessage(convoId, "intumi", message);
 
         juce::var jsonParams = obj->getProperty("parameters");
         processor->applyJsonParameterTweaks(jsonParams);
@@ -107,6 +107,8 @@ void IntumiTab::resized() {
 void IntumiTab::renderAllPreviousMessages(const juce::File& jsonFile) {
     juce::var jsonConvo = JsonHelper::getJsonFileAsVar(jsonFile);
     juce::var messagesVar = getConversationArray(jsonConvo);
+    juce::String convoId = jsonFile.getFileNameWithoutExtension();
+    
     auto* messages = messagesVar.getArray();
     if (!messages) {
         DBG("ERROR: Could not retrieve messages array from " << jsonFile.getFullPathName());
@@ -122,7 +124,22 @@ void IntumiTab::renderAllPreviousMessages(const juce::File& jsonFile) {
         juce::String msgText = obj->getProperty("message");
         DBG("Message: " << msgText);
 
-        convoTabs.addMessage(role, msgText, true);
+        convoTabs.addMessage(convoId, role, msgText, true);
+    }
+}
+
+void IntumiTab::initConversations() {
+    juce::Array<juce::File> convoFiles = intumi.getAllConvoFiles();
+    if (!convoFiles.size()) {
+        juce::File newConvoFile = intumi.createNewConvoFile();
+        convoTabs.addViewport(newConvoFile.getFileNameWithoutExtension());
+        return;
+    }
+
+    for (auto& convo : convoFiles) {
+        juce::String convoId = convo.getFileNameWithoutExtension();
+        convoTabs.addViewport(convoId);
+        renderAllPreviousMessages(convo);
     }
 }
 

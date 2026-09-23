@@ -43,6 +43,8 @@ private:
     /// <param name="jsonFile">A JSON file containing an AI conversation log</param>
     void renderAllPreviousMessages(const juce::File& jsonFile);
 
+    void initConversations();
+
     /// <summary>
     /// Given a juce::var of an entire conversation JSON, returns a juce::var containing an array of all the messages sent and received.
     /// </summary>

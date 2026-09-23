@@ -14,7 +14,6 @@
 
 ConvoTabs::ConvoTabs() : tabbedComp(juce::TabbedButtonBar::TabsAtTop) {
     setLookAndFeel(&ItnLookAndFeel::getInstance());
-    createTabsForConvoFiles();
     addAndMakeVisible(tabbedComp);
 }
 
@@ -22,18 +21,15 @@ ConvoTabs::~ConvoTabs() {
     setLookAndFeel(nullptr);
 }
 
-ConvoViewport* ConvoTabs::getViewport(int tabIndex) {
-    int numTabs = tabbedComp.getNumTabs();
-    if (tabIndex < 0 || tabIndex >= numTabs) {
-        DBG("ERROR: Tab index out of bounds for selecting viewport.");
-        return nullptr;
-    }
-    return viewports[tabIndex];
-}
-
 ConvoViewport* ConvoTabs::getCurrentViewport() {
     int tabIndex = tabbedComp.getCurrentTabIndex();
     return viewports[tabIndex];
+}
+
+juce::String ConvoTabs::getCurrentViewportConvoId() {
+    ConvoViewport* viewport = getCurrentViewport();
+    juce::String convoId = viewport->getConvoId();
+    return convoId;
 }
 
 void ConvoTabs::addViewport(const juce::String& convoId) {
@@ -42,23 +38,19 @@ void ConvoTabs::addViewport(const juce::String& convoId) {
 }
 
 void ConvoTabs::addMessage(
+    const juce::String& convoId,
     const juce::String& role,
     const juce::String& message, bool createRevealed
 ) {
-    ConvoViewport* viewport = getCurrentViewport();
-    viewport->addMessage(role, message, createRevealed);
+    for (auto* viewport : viewports) {
+        if (viewport->getConvoId() == convoId) {
+            viewport->addMessage(role, message, createRevealed);
+            return;
+        }
+    }
+    DBG("ERROR: Could not add message to conversation with ID " << convoId);
 }
 
 void ConvoTabs::resized() {
     tabbedComp.setBounds(getLocalBounds());
-}
-
-void ConvoTabs::createTabsForConvoFiles() {
-    juce::File convoDir = ItnFileHelper::getIntumiConvoFileDirectory();
-    juce::Array<juce::File> convoFiles = convoDir.findChildFiles(juce::File::findFiles, false, "*");
-
-    for (auto& file : convoFiles) {
-        juce::String convoId = file.getFileNameWithoutExtension();
-        addViewport(convoId);
-    }
 }
