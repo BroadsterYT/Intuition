@@ -17,12 +17,6 @@ IntumiTab::IntumiTab(juce::AudioProcessor* ap) {
     setLookAndFeel(&ItnLookAndFeel::getInstance());
     processor = dynamic_cast<IntuitionAudioProcessor*>(ap);
 
-    /*juce::Array<juce::File> allConvoFiles = intumi.getAllConvoFiles();
-    if (!allConvoFiles.size()) {
-        juce::File newConvoFile = intumi.createNewConvoFile();
-    }
-    juce::File testFile = allConvoFiles.getFirst();
-    renderAllPreviousMessages(testFile);*/
     initConversations();
 
     // ----- API Key Box ----- //

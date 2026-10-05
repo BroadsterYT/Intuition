@@ -43,6 +43,9 @@ private:
     /// <param name="jsonFile">A JSON file containing an AI conversation log</param>
     void renderAllPreviousMessages(const juce::File& jsonFile);
 
+    /// <summary>
+    /// Renders all Intumi conversations as their own tabs
+    /// </summary>
     void initConversations();
 
     /// <summary>
