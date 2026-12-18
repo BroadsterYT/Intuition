@@ -557,7 +557,7 @@ void IntuitionAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
 
     for (int i = 0; i < synth.getNumVoices(); ++i) {
         if (auto* v = dynamic_cast<UnisonVoice*>(synth.getVoice(i))) {
-            v->setEnvelopeParams(adsrParams);
+            //v->setEnvelopeParams(adsrParams);
 
             v->getOscA().setUnison(unisonA);
             v->getOscA().setDetuneRange(detuneA);

@@ -103,6 +103,14 @@ bool UnisonVoice::canPlaySound(juce::SynthesiserSound* sound) {
 void UnisonVoice::startNote(int midiNoteNumber, float velocity, juce::SynthesiserSound*, int /*pitchWheel*/) {
     level = velocity;
 
+    juce::ADSR::Parameters adsrParams{
+        *parameters.getRawParameterValue("ENV_OSC_ATTACK"),
+        *parameters.getRawParameterValue("ENV_OSC_DECAY"),
+        *parameters.getRawParameterValue("ENV_OSC_SUSTAIN"),
+        *parameters.getRawParameterValue("ENV_OSC_RELEASE")
+    };
+    adsr.setParameters(adsrParams);
+
     const double sr = getSampleRate();
     if (sr > 0.0) {
         oscA.setSampleRate(sr);
@@ -185,7 +193,7 @@ void UnisonVoice::setFilterType(int type) {
     filter.setType(filterType);
 }
 
-void UnisonVoice::setEnvelopeParams(const juce::ADSR::Parameters & params) {
+void UnisonVoice::setEnvelopeParams(const juce::ADSR::Parameters& params) {
     adsr.setParameters(params);
 }
 
